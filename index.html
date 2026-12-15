@@ -1,0 +1,562 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Danh mục năng lực — bản đọc cho MLE</title>
+<style>
+  :root{
+    --stella:#3f6d91; --stella-soft:#e2ecf5;
+    --bg:#f4f7fa; --fg:#16222e; --mut:#5b7186; --line:#d4dfea;
+    --card:#fff; --head:#e6eef6;
+    --ok:#1f6f4a; --okbg:#e2f0e8;
+    --warn:#8a5a00; --warnbg:#f8eed8;
+    --bad:#9a3030; --badbg:#f7e6e4;
+    --neu:#3f6d91; --neubg:#e2ecf5;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --stella:#86b4d9; --stella-soft:#1d2e3d;
+      --bg:#0f1720; --fg:#e3ecf4; --mut:#8fa6ba; --line:#27374a;
+      --card:#16212c; --head:#1d2b38;
+      --ok:#7fc9a4; --okbg:#1b332a;
+      --warn:#e0b45f; --warnbg:#382e18;
+      --bad:#e89a93; --badbg:#3a2321;
+      --neu:#9cc4e2; --neubg:#1d2e3d;
+    }
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0; padding:40px 28px 80px;
+    background:var(--bg); color:var(--fg);
+    font:15px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  }
+  .wrap{max-width:1320px;margin:0 auto}
+  h1{font-size:24px;margin:0 0 6px;letter-spacing:-.01em;color:var(--stella)}
+  .sub{color:var(--mut);margin:0 0 28px;font-size:14px;max-width:80ch}
+  h2{font-size:18px;margin:44px 0 4px;letter-spacing:-.01em;color:var(--stella)}
+  h2 .n{color:var(--mut);font-weight:400;margin-right:8px}
+  h3{font-size:14px;margin:0 0 8px}
+  .lede{color:var(--mut);margin:0 0 18px;font-size:14px;max-width:80ch}
+
+  .tbl-scroll{overflow-x:auto;border:1px solid var(--line);border-radius:8px;background:var(--card)}
+  table{border-collapse:collapse;width:100%;font-size:13.5px;min-width:1040px}
+  th,td{text-align:left;padding:9px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+  thead th{background:var(--head);font-weight:600;font-size:12.5px;color:var(--stella);
+           white-space:nowrap;position:sticky;top:0}
+  tbody tr:last-child td{border-bottom:none}
+  td.grp{font-weight:600;background:var(--head);font-size:12.5px;letter-spacing:.02em;
+         color:var(--stella)}
+  td.grp .cnt{color:var(--mut);font-weight:400;margin-left:8px}
+  .mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12.5px}
+  .mut{color:var(--mut)}
+  .sm{font-size:12px}
+  .strike{text-decoration:line-through;opacity:.6}
+
+  .chip{display:inline-block;padding:1px 7px;border-radius:999px;font-size:11.5px;
+        font-weight:600;white-space:nowrap;line-height:1.5}
+  .c-ok{background:var(--okbg);color:var(--ok)}
+  .c-warn{background:var(--warnbg);color:var(--warn)}
+  .c-bad{background:var(--badbg);color:var(--bad)}
+  .c-neu{background:var(--neubg);color:var(--neu)}
+
+  .stats{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 26px}
+  .stat{border:1px solid var(--line);background:var(--card);border-radius:8px;
+        padding:10px 14px;min-width:130px;border-top:2px solid var(--stella)}
+  .stat b{display:block;font-size:20px;line-height:1.3;font-variant-numeric:tabular-nums;
+          color:var(--stella)}
+  .stat span{color:var(--mut);font-size:12px}
+
+  .cards{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));margin-top:18px}
+  .card{border:1px solid var(--line);background:var(--card);border-radius:8px;padding:14px 16px;
+        border-top:2px solid var(--stella)}
+  .card h3{margin:0 0 4px;color:var(--stella)}
+  .card .tag{color:var(--mut);font-size:12px;display:block;margin-bottom:8px}
+  .card ul{margin:0;padding-left:18px;font-size:13px}
+  .card li{margin-bottom:5px}
+  .card li:last-child{margin-bottom:0}
+
+  /* ô tích cho người dùng */
+  th.who,td.who{width:46px;min-width:46px;text-align:center;padding-left:4px;padding-right:4px}
+  th.who{font-size:12px}
+  td.who input{width:17px;height:17px;cursor:pointer;accent-color:var(--stella);margin:2px 0 0}
+  tr.strike td.who{text-decoration:none}
+  tbody tr.done-both td:not(.grp){background:var(--okbg)}
+  .stat.who-stat{border-top-color:var(--ok)}
+  .stat.who-stat b{color:var(--ok)}
+  .tick-note{color:var(--mut);font-size:12px;margin:-14px 0 24px}
+  .tick-note button{font:inherit;font-size:12px;color:var(--stella);background:none;border:1px solid var(--line);
+                    border-radius:6px;padding:1px 8px;cursor:pointer;margin-left:6px}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<h1>Danh mục năng lực — bản đọc cho MLE</h1>
+<p class="sub">
+  Mỗi dòng là một năng lực AI: chạy bằng mô hình nào, đã chốt mô hình nền chưa, hệ thống có mở
+  đường luyện hay tinh chỉnh không, và <strong>cần biết gì để dựng được nó</strong>.
+</p>
+
+<div class="stats">
+  <div class="stat"><b>31</b><span>dòng năng lực</span></div>
+  <div class="stat"><b>28</b><span>năng lực nền</span></div>
+  <div class="stat"><b>3</b><span>năng lực kết hợp</span></div>
+  <div class="stat"><b>22</b><span>đã chốt mô hình nền</span></div>
+  <div class="stat"><b>7</b><span>chưa có mô hình</span></div>
+  <div class="stat"><b>2</b><span>đã loại</span></div>
+  <div class="stat who-stat"><b id="cnt-dm">0/31</b><span>ĐM đã tích</span></div>
+  <div class="stat who-stat"><b id="cnt-mt">0/31</b><span>MT đã tích</span></div>
+</div>
+<p class="tick-note">
+  Hai cột <strong>ĐM</strong> và <strong>MT</strong> ở đầu mỗi bảng là ô tích của từng người.
+  Dấu tích được lưu trên trình duyệt đang dùng (localStorage), không đồng bộ giữa các máy.
+  <button type="button" id="tick-reset">Xoá hết dấu tích</button>
+</p>
+
+<!-- ================================================== BẢNG CHÍNH -->
+<h2><span class="n">1</span>Danh mục năng lực nền</h2>
+
+<div class="tbl-scroll">
+<table>
+<thead><tr>
+  <th style="width:17%">Năng lực</th>
+  <th style="width:16%">Mô hình nền · giấy phép</th>
+  <th style="width:9%">Bậc</th>
+  <th style="width:9%">Tình trạng</th>
+  <th style="width:11%">Luyện được gì</th>
+  <th>Cần biết gì để dựng</th>
+</tr></thead>
+<tbody>
+
+<tr><td class="grp" colspan="6">Tabular ML <span class="cnt">2 năng lực · đi bằng mô hình của NGƯỜI DÙNG, không có dịch vụ dựng sẵn</span></td></tr>
+<tr>
+  <td>Classification</td>
+  <td><span class="mono">autogluon.tabular</span><br><span class="mut sm">Apache-2.0</span></td>
+  <td><span class="chip c-neu">closed-set</span></td>
+  <td><span class="chip c-ok">sẵn sàng</span></td>
+  <td>Training<br><span class="mut sm">luyện mới</span></td>
+  <td>AutoGluon Tabular: khai kiểu cột, preset, bagging/stacking, đọc leaderboard · đo AUC / macro-F1 · xử lý mất cân bằng lớp · rò rỉ dữ liệu khi chia tập</td>
+</tr>
+<tr>
+  <td>Regression</td>
+  <td><span class="mono">autogluon.tabular</span><br><span class="mut sm">Apache-2.0</span></td>
+  <td><span class="chip c-neu">closed-set</span></td>
+  <td><span class="chip c-ok">sẵn sàng</span></td>
+  <td>Training<br><span class="mut sm">luyện mới</span></td>
+  <td>như trên · đo RMSE / MAE · đọc phần dư · đổi thước đo theo phân phối lệch</td>
+</tr>
+
+<tr><td class="grp" colspan="6">Time Series <span class="cnt">2 năng lực</span></td></tr>
+<tr>
+  <td>Forecasting</td>
+  <td><span class="mono">chronos-2</span> qua <span class="mono">autogluon.timeseries</span><br><span class="mut sm">Apache-2.0</span></td>
+  <td><span class="chip c-neu">closed-set</span></td>
+  <td><span class="chip c-ok">sẵn sàng</span></td>
+  <td>Fine-tune<br><span class="mut sm">LoRA</span></td>
+  <td>mô hình nền chuỗi thời gian chạy zero-shot · tần suất, mùa vụ, biến ngoại sinh · backtest theo thời gian (không shuffle) · <strong>bẫy</strong>: tinh chỉnh trên dữ liệu quá ít thì mô hình tệ đi, phải nói trước với người dùng</td>
+</tr>
+<tr>
+  <td>Anomaly Detection</td>
+  <td class="mut">chưa chọn</td>
+  <td><span class="chip c-neu">closed-set</span></td>
+  <td><span class="chip c-neu">chưa có mô hình</span></td>
+  <td class="mut">—</td>
+  <td>nền cần có sẵn: tách mùa vụ (STL), ngưỡng lệch chuẩn, cảnh báo trên chuỗi · <span class="mut">bài “tỷ lệ đánh giá tiêu cực tăng bất thường” đi đường này, không phải sentiment</span></td>
+</tr>
+
+<tr><td class="grp" colspan="6">NLP <span class="cnt">5 năng lực</span></td></tr>
+<tr>
+  <td>Text Classification</td>
+  <td><span class="mono">PhoBERT</span> hoặc <span class="mono">XLM-R</span><br><span class="mut sm">MIT · để TINH CHỈNH</span></td>
+  <td><span class="chip c-neu">closed-set</span></td>
+  <td><span class="chip c-ok">sẵn sàng</span></td>
+  <td>Fine-tune</td>
+  <td>tinh chỉnh encoder tiếng Việt: tokenizer, độ dài tối đa, head phân loại · chia tập theo thời gian / theo nguồn · đo macro-F1 · <strong>bộ nhãn là của nghiệp vụ</strong> nên không mô hình nào biết sẵn · không đẩy sang bậc sinh được vì chạy mỗi tin mỗi ngày</td>
+</tr>
+<tr>
+  <td>NER <span class="mut sm">· đường dự phòng</span></td>
+  <td><span class="mono">PhoBERT</span> hoặc <span class="mono">XLM-R</span><br><span class="mut sm">MIT · để TINH CHỈNH</span></td>
+  <td><span class="chip c-neu">closed-set</span></td>
+  <td><span class="chip c-ok">sẵn sàng</span></td>
+  <td>Fine-tune</td>
+  <td>gán nhãn token theo khuôn BIO · đo theo span, không theo token · <strong>chỉ bật khi đường chính trượt</strong>: trích thực thể đi bằng Text Embedding (tra danh mục) + Text Generation (bóc theo lược đồ)</td>
+</tr>
+<tr>
+  <td>Sentiment Analysis</td>
+  <td><span class="mono">PhoBERT</span> bản đã tinh chỉnh<br><span class="mut sm">MIT · DÙNG THẲNG</span></td>
+  <td><span class="chip c-neu">closed-set</span></td>
+  <td><span class="chip c-ok">sẵn sàng</span></td>
+  <td>Fine-tune<br><span class="mut sm">chưa quyết — chỉ cần nếu đo trượt</span></td>
+  <td>đo một checkpoint có sẵn trên đánh giá thật trước khi nghĩ tới luyện · dựng bộ đo tay vài trăm mẫu · <strong>đo đạt thì không cần một nhãn nào</strong></td>
+</tr>
+<tr>
+  <td>Text Embedding — <span class="mono">multilingual-e5-large</span></td>
+  <td><span class="mono">multilingual-e5-large</span><br><span class="mut sm">Apache-2.0</span></td>
+  <td class="mut">—</td>
+  <td><span class="chip c-ok">sẵn sàng</span></td>
+  <td class="mut">—</td>
+  <td>sinh vector, chuẩn hoá, cosine · tiền tố <span class="mono">query:</span> / <span class="mono">passage:</span> của họ e5 · <strong>số chiều là hợp đồng</strong> với bên gọi · dựng bộ đo truy hồi (recall@k)</td>
+</tr>
+<tr>
+  <td>Text Embedding — <span class="mono">bge-m3</span></td>
+  <td><span class="mono">bge-m3</span><br><span class="mut sm">Apache-2.0</span></td>
+  <td class="mut">—</td>
+  <td><span class="chip c-ok">sẵn sàng</span></td>
+  <td class="mut">—</td>
+  <td>như trên, mỗi mô hình <strong>một địa chỉ riêng</strong> · vector hai mô hình vô nghĩa với nhau: một kho ghim một mô hình, đổi là nhúng lại toàn bộ · <span class="mut">phép đo để rút còn một mô hình thì chưa làm</span></td>
+</tr>
+
+<tr><td class="grp" colspan="6">Computer Vision <span class="cnt">10 năng lực nền</span></td></tr>
+<tr>
+  <td>Image Classification <span class="mut sm">(Closed-vocabulary)</span></td>
+  <td><span class="mono">DINOv2</span> + đầu phân loại<br><span class="mut sm">Apache-2.0</span></td>
+  <td><span class="chip c-neu">closed-set</span></td>
+  <td><span class="chip c-ok">sẵn sàng</span></td>
+  <td>Fine-tune</td>
+  <td><strong>đóng băng xương sống, chỉ luyện đầu phân loại</strong> — khác mặc định LoRA, và là dạng tinh chỉnh rẻ nhất danh mục · đầu vào là <strong>VÙNG ảnh</strong>, không phải cả ảnh: vật nhỏ loãng trong vector tổng thể và trượt im lặng · vector DINOv2 <strong>không chuẩn hoá sẵn</strong> · xuất ONNX nếu mang mô hình từ ngoài vào</td>
+</tr>
+<tr>
+  <td>Image Classification <span class="mut sm">(Open-vocabulary)</span></td>
+  <td><span class="mono">SigLIP 2</span><br><span class="mut sm">Apache-2.0</span></td>
+  <td><span class="chip c-neu">open-vocabulary</span></td>
+  <td><span class="chip c-ok">sẵn sàng</span></td>
+  <td>không<br><span class="mut sm">bộ nhãn gõ lúc gọi thì không có gì để luyện</span></td>
+  <td>nhúng N dòng chữ nhãn rồi so với vector ảnh · <strong>chi phí tăng theo số nhãn</strong> · nó trả lời <em>“có phải LOẠI này không”</em>, không phải <em>“có đúng CÁI này không”</em> · nhãn gõ tiếng Việt <strong>chưa ai đo</strong> (90% dữ liệu luyện của nó là tiếng Anh)</td>
+</tr>
+<tr>
+  <td>Object Detection</td>
+  <td><span class="mono">RF-DETR-Large</span><br><span class="mut sm">Apache-2.0 · mô hình NỀN để tinh chỉnh</span></td>
+  <td><span class="chip c-neu">closed-set</span></td>
+  <td><span class="chip c-ok">sẵn sàng</span></td>
+  <td>Fine-tune<br><span class="mut sm">LoRA</span></td>
+  <td>tinh chỉnh bộ dò: định dạng hộp bao, mAP, NMS · bản xuất xưởng chỉ biết 80 lớp COCO — <strong>không lớp nào là lớp của đơn vị</strong>, nên không có dịch vụ dùng chung · vài trăm hộp bao là đủ tinh chỉnh, luyện mới cần hàng chục nghìn · <span class="mut">Ultralytics YOLO bị loại vì AGPL-3.0</span></td>
+</tr>
+<tr>
+  <td>Open-Vocabulary Detection</td>
+  <td><span class="mono">owlv2-base-patch16-ensemble</span><br><span class="mut sm">Apache-2.0</span></td>
+  <td><span class="chip c-neu">open-vocabulary</span></td>
+  <td><span class="chip c-ok">sẵn sàng</span></td>
+  <td class="mut">—</td>
+  <td>dò theo mô tả bằng chữ, không cần nhãn · <strong>~1 giây mỗi ảnh</strong> — chỉ dùng cho tác vụ theo lô, không cho đường đồng bộ · việc đáng giá nhất của nó: <strong>sinh nhãn thô</strong> cho bộ dò closed-set</td>
+</tr>
+<tr>
+  <td>Segmentation</td>
+  <td><span class="mono">RF-DETR</span> bản segmentation <span class="mut sm">(đề xuất)</span><br><span class="mut sm">Apache-2.0</span></td>
+  <td><span class="chip c-neu">closed-set</span></td>
+  <td><span class="chip c-neu">chưa có mô hình</span></td>
+  <td class="mut">—</td>
+  <td>mặt nạ theo pixel, đo IoU · <span class="mut">chưa ai nhận dòng này</span></td>
+</tr>
+<tr class="strike">
+  <td>Segmentation — theo mô tả</td>
+  <td><span class="mono">SAM 3</span><br><span class="mut sm">SAM License</span></td>
+  <td><span class="chip c-neu">open-vocabulary</span></td>
+  <td><span class="chip c-bad">không cung cấp</span></td>
+  <td>không</td>
+  <td>đã loại vì giấy phép, không vì chất lượng · <span class="mut">SAM / SAM 2 (Apache-2.0, lối chỉ-vào) vẫn dùng được</span></td>
+</tr>
+<tr>
+  <td>Image–Text Embedding</td>
+  <td><span class="mono">SigLIP 2</span><br><span class="mut sm">Apache-2.0</span></td>
+  <td class="mut">—</td>
+  <td><span class="chip c-ok">sẵn sàng</span></td>
+  <td class="mut">—</td>
+  <td>ảnh và chữ về <strong>cùng một không gian</strong> — nhúng một câu rồi so thẳng với vector ảnh, không cần ảnh mẫu · không kèm kho: ra vector là hết phần của hệ thống</td>
+</tr>
+<tr>
+  <td>Image Embedding</td>
+  <td><span class="mono">DINOv2</span><br><span class="mut sm">Apache-2.0</span></td>
+  <td class="mut">—</td>
+  <td><span class="chip c-ok">sẵn sàng</span></td>
+  <td class="mut">—</td>
+  <td>trả lời <em>“có đúng CÁI này không”</em> · <strong>không có nhánh văn bản</strong> — không tìm ảnh bằng câu mô tả được · <strong>vector không chuẩn hoá sẵn</strong>, quên chuẩn hoá thì hai phép đo khoảng cách cho hai thứ hạng khác nhau mà không nổ lỗi nào</td>
+</tr>
+<tr>
+  <td>Visual Anomaly Detection</td>
+  <td><span class="mono">DINOv2</span> mức patch + bộ mẫu kiểu <span class="mono">PatchCore</span><br><span class="mut sm">Apache-2.0</span></td>
+  <td class="mut">—</td>
+  <td><span class="chip c-ok">sẵn sàng</span></td>
+  <td class="mut">—</td>
+  <td>đặc trưng theo ô patch · bộ mẫu (memory bank) + khoảng cách tới mẫu gần nhất → <strong>bản đồ vùng lệch</strong>, không ra hộp bao · <span class="mono">anomalib</span> hoặc bản gốc, cả hai Apache-2.0 · <strong>CẤM</strong> phát hành bộ mẫu dựng sẵn từ MVTec AD (CC BY-NC-SA, cấm thương mại) — bộ mẫu dựng từ ảnh của chính khách hàng</td>
+</tr>
+<tr>
+  <td>Visual Comparison</td>
+  <td><span class="mono">DINOv2</span> <strong>bản có register</strong> + đầu so sánh cặp<br><span class="mut sm">Apache-2.0</span></td>
+  <td class="mut">—</td>
+  <td><span class="chip c-ok">sẵn sàng</span></td>
+  <td>Fine-tune</td>
+  <td>nhận <strong>một cặp ảnh</strong>, trả mức khác biệt + vùng khác biệt, <strong>không kết luận Thật/Giả</strong> · bản có register là bắt buộc: bản thường sinh token nhiễu ở nền, hỏng đúng nhóm tác vụ dense · chưa luyện thì <strong>không tách được khác-vì-chụp với khác-vì-hàng-nhái</strong> · chi phí là phép nhân: số vùng nghi vấn × số ảnh chuẩn</td>
+</tr>
+
+<tr><td class="grp" colspan="6">OCR · Document AI <span class="cnt">4 năng lực</span></td></tr>
+<tr>
+  <td>Text Detection + Recognition</td>
+  <td><span class="mono">PP-OCR</span> dò vùng + <span class="mono">VietOCR</span> nhận chữ<br><span class="mut sm">Apache-2.0</span></td>
+  <td><span class="chip c-neu">closed-set</span></td>
+  <td><span class="chip c-ok">sẵn sàng</span></td>
+  <td class="mut">—</td>
+  <td><strong>pipeline hai mô hình ngay từ đầu</strong>: PaddleOCR cổ điển xếp tiếng Việt vào họ latin và từ điển không phát ra được dấu thanh · đo CER/WER trên tài liệu thật · <span class="mut">điều khoản sử dụng chưa ai tra — giấy phép và điều khoản là hai văn bản khác nhau</span></td>
+</tr>
+<tr>
+  <td>Layout Analysis</td>
+  <td class="mut">chưa chọn</td>
+  <td><span class="chip c-neu">closed-set</span></td>
+  <td><span class="chip c-neu">chưa có mô hình</span></td>
+  <td class="mut">—</td>
+  <td class="mut">chưa ai nhận dòng này — khoảng trống có thật, không phải quên ghi</td>
+</tr>
+<tr>
+  <td>Table Structure Recognition</td>
+  <td class="mut">chưa chọn</td>
+  <td><span class="chip c-neu">closed-set</span></td>
+  <td><span class="chip c-neu">chưa có mô hình</span></td>
+  <td class="mut">—</td>
+  <td class="mut">chưa ai nhận dòng này · bài toán bảng hiện giải bằng bản khai thủ công, không bằng mô hình</td>
+</tr>
+<tr>
+  <td>Key-Value Extraction</td>
+  <td class="mut">không mô hình nào<br><span class="sm">nhánh bản khai mẫu</span></td>
+  <td class="mut">—</td>
+  <td><span class="chip c-ok">sẵn sàng</span></td>
+  <td class="mut">—</td>
+  <td><strong>chạy CPU, không mô hình</strong> — chọn nhánh bản khai mẫu vì nó không mở thêm phụ thuộc nào · việc thật: căn chỉnh ảnh về tờ mẫu, vẽ vùng một lần cho mỗi loại biểu mẫu, giữ phép kiểm số học · <strong>chỉ đúng với tài liệu có mẫu cố định</strong>, đơn thư viết tự do thì không có vùng nào để vẽ</td>
+</tr>
+
+<tr><td class="grp" colspan="6">LLM · VLM <span class="cnt">5 năng lực nền · cả nhóm là proxy sang engine của tổ chức</span></td></tr>
+<tr>
+  <td>Text Generation (LLM)</td>
+  <td class="mut">không công bố<br><span class="sm">engine on-prem của tổ chức</span></td>
+  <td><span class="chip c-neu">generative</span></td>
+  <td><span class="chip c-ok">sẵn sàng</span></td>
+  <td class="mut">—</td>
+  <td><strong>dòng nền của cả nhóm</strong>: tóm tắt, phân loại, NER, cảm xúc đều là prompt trên chính nó · trần token mỗi lượt, trần lượt đồng thời, khuôn dòng chảy · <span class="mut">danh mục mô hình nằm trên cổng chung của đội hạ tầng — họ gỡ một dòng thì địa chỉ gãy mà không con số phiên bản nào đổi</span></td>
+</tr>
+<tr>
+  <td>Information Extraction</td>
+  <td class="mut">không công bố</td>
+  <td><span class="chip c-neu">generative</span></td>
+  <td><span class="chip c-ok">sẵn sàng</span></td>
+  <td class="mut">—</td>
+  <td>cùng engine với dòng trên, <strong>khác hợp đồng</strong>: lược đồ vào, JSON hợp lệ ra · ràng đầu ra bằng lược đồ và <strong>chặn điền giá trị không có trong văn bản gốc</strong> · cổng chung ép được hay chỉ kiểm được thì chưa biết, nên luôn phải tự kiểm</td>
+</tr>
+<tr class="strike">
+  <td>Entity Matching</td>
+  <td class="mut">không công bố</td>
+  <td><span class="chip c-neu">generative</span></td>
+  <td><span class="chip c-bad">không cung cấp</span></td>
+  <td class="mut">—</td>
+  <td>đã loại · bài <em>“hai đối tượng có phải một không”</em> đi đường rẻ hơn và không bịa: <strong>Text Embedding + một ngưỡng</strong></td>
+</tr>
+<tr>
+  <td>Document Understanding <span class="mut sm">(VLM)</span></td>
+  <td class="mut">không công bố</td>
+  <td><span class="chip c-neu">generative</span></td>
+  <td><span class="chip c-neu">chưa có mô hình</span></td>
+  <td class="mut">—</td>
+  <td>đọc thẳng tài liệu, trả JSON theo lược đồ, không cần OCR rời · <strong>gộp hai bước nhưng mất phép kiểm số học</strong> mà bản khai mẫu giữ được</td>
+</tr>
+<tr>
+  <td>Grounding <span class="mut sm">(VLM)</span></td>
+  <td class="mut">không công bố</td>
+  <td><span class="chip c-neu">generative</span></td>
+  <td><span class="chip c-neu">chưa có mô hình</span></td>
+  <td class="mut">—</td>
+  <td>chỉ ra vùng ảnh ứng với một cụm chữ</td>
+</tr>
+
+</tbody>
+</table>
+</div>
+
+<!-- ============================================ NĂNG LỰC KẾT HỢP -->
+<h2><span class="n">2</span>Năng lực kết hợp</h2>
+<p class="lede">
+  Không phải nhóm thứ bảy. Nhóm nền chia theo <strong>bài toán</strong>; ba dòng này chia theo
+  <strong>ai ghép và ai giữ kho</strong>. Cả ba đều <strong>có trạng thái</strong>: tắt đi mà dữ
+  liệu người dùng vẫn nằm đó.
+</p>
+
+<div class="tbl-scroll">
+<table style="min-width:900px">
+<thead><tr>
+  <th style="width:16%">Năng lực</th>
+  <th style="width:18%">Ghép từ</th>
+  <th style="width:11%">Tình trạng</th>
+  <th>Cần biết gì để dựng</th>
+</tr></thead>
+<tbody>
+<tr>
+  <td>Text → Image Search</td>
+  <td>Image–Text Embedding<br><span class="mut sm">+ kho vector</span></td>
+  <td><span class="chip c-ok">sẵn sàng</span></td>
+  <td>kho vector <span class="mono">Qdrant</span>: collection, <strong>named vectors</strong>, lọc theo dự án · hệ thống dựng sẵn đường nạp · tra · xoá · bên tích hợp không chạm tới vector nào</td>
+</tr>
+<tr>
+  <td>Image Similarity Search</td>
+  <td>Image Embedding<br><span class="mut sm">+ kho vector</span></td>
+  <td><span class="chip c-ok">sẵn sàng</span></td>
+  <td>dòng sinh đôi của trên, khác đúng một chỗ: câu hỏi là một tấm <strong>ảnh</strong> nên đường tra đi multipart nhị phân, không đi JSON · <strong>dùng chung một kho</strong>, tách hai mô hình nhúng bằng vector có tên</td>
+</tr>
+<tr>
+  <td>AI Agent</td>
+  <td>cả nhóm LLM · VLM<br><span class="mut sm">+ vòng lặp + bộ công cụ</span></td>
+  <td><span class="chip c-neu">chưa có mô hình</span></td>
+  <td>vòng lặp agent, sổ công cụ và quyền từng công cụ, trần số bước, cây bước ghi lại được · <strong>mượn harness, không tự viết vòng lặp</strong> — ứng viên hiện tại đạt 5/7 tiêu chí</td>
+</tr>
+</tbody>
+</table>
+</div>
+
+<!-- ================================================= LỘ TRÌNH HỌC -->
+<h2><span class="n">3</span>Gom lại — sáu mảng kỹ năng</h2>
+<p class="lede">
+  Ba mươi mốt dòng ở trên không phải ba mươi mốt thứ phải học. Chúng dồn về sáu xương sống, và
+  mô hình thì dùng lại qua nhiều dòng — <span class="mono">DINOv2</span> một mình đỡ bốn dòng,
+  <span class="mono">SigLIP 2</span> đỡ ba.
+</p>
+
+<div class="cards">
+  <div class="card">
+    <h3>1 · AutoML trên bảng số và chuỗi</h3>
+    <span class="tag">4 dòng · Tabular ML, Time Series</span>
+    <ul>
+      <li>AutoGluon Tabular — preset, leaderboard, bagging/stacking</li>
+      <li>AutoGluon TimeSeries + mô hình nền <span class="mono">chronos-2</span></li>
+      <li>backtest theo thời gian, rò rỉ dữ liệu khi chia tập</li>
+      <li>chọn thước đo theo bài, không theo thói quen</li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <h3>2 · Encoder văn bản tiếng Việt</h3>
+    <span class="tag">3 dòng · NLP closed-set</span>
+    <ul>
+      <li>tinh chỉnh <span class="mono">PhoBERT</span> / <span class="mono">XLM-R</span>: phân loại câu, gán nhãn token (BIO)</li>
+      <li>tokenizer tiếng Việt, độ dài tối đa, head riêng</li>
+      <li>đo macro-F1, đo theo span với NER</li>
+      <li>biết khi nào <strong>không</strong> luyện: đo checkpoint sẵn có trước</li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <h3>3 · Nhúng và tìm kiếm vector</h3>
+    <span class="tag">4 dòng nhúng (chữ và ảnh) + 2 dòng kết hợp có kho</span>
+    <ul>
+      <li><span class="mono">multilingual-e5-large</span> · <span class="mono">bge-m3</span> · <span class="mono">DINOv2</span> · <span class="mono">SigLIP 2</span></li>
+      <li>chuẩn hoá vector, cosine, số chiều là hợp đồng</li>
+      <li><span class="mono">Qdrant</span>: collection, named vectors, lọc theo dự án</li>
+      <li>đo truy hồi (recall@k) trên dữ liệu thật</li>
+      <li><strong>một kho một mô hình</strong> — đổi mô hình là nhúng lại toàn bộ</li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <h3>4 · Thị giác — dò, phân loại, đối chiếu</h3>
+    <span class="tag">8 dòng · Computer Vision, trừ hai dòng nhúng ở ô bên</span>
+    <ul>
+      <li>tinh chỉnh <span class="mono">RF-DETR-Large</span>: hộp bao, mAP, LoRA</li>
+      <li><span class="mono">owlv2</span> zero-shot để <strong>sinh nhãn thô</strong></li>
+      <li>đầu phân loại trên xương sống đóng băng</li>
+      <li><span class="mono">PatchCore</span> / <span class="mono">anomalib</span> — bộ mẫu, bản đồ vùng lệch</li>
+      <li>đầu so sánh cặp trên <span class="mono">DINOv2</span> bản có register</li>
+      <li>xuất <span class="mono">ONNX</span> để cắt dây giấy phép và dây thư viện</li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <h3>5 · Đọc tài liệu</h3>
+    <span class="tag">4 dòng · OCR · Document AI</span>
+    <ul>
+      <li>pipeline <span class="mono">PP-OCR</span> → <span class="mono">VietOCR</span>, đo CER/WER</li>
+      <li>dấu thanh tiếng Việt là chỗ các bộ OCR latin gãy</li>
+      <li>căn chỉnh ảnh về tờ mẫu, vẽ vùng, kiểm số học</li>
+      <li>hai dòng (layout, cấu trúc bảng) còn trống — chỗ còn mở</li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <h3>6 · LLM và agent</h3>
+    <span class="tag">6 dòng · LLM · VLM, cộng dòng Agent</span>
+    <ul>
+      <li>prompt và đóng khung bài toán trên một engine chung</li>
+      <li>ràng đầu ra bằng lược đồ, kiểm JSON bằng máy</li>
+      <li>chặn bịa: không điền giá trị không có trong văn bản gốc</li>
+      <li>trần token, trần lượt đồng thời, khuôn dòng chảy</li>
+      <li>harness agent: sổ công cụ, quyền, trần bước, cây bước</li>
+    </ul>
+  </div>
+</div>
+
+</div>
+
+<script>
+(function(){
+  var PEOPLE = [{id:'dm', label:'ĐM', name:'ĐM'}, {id:'mt', label:'MT', name:'MT'}];
+  var KEY = 'nang-luc-mle:ticks:v1';
+  var state = {};
+  try { state = JSON.parse(localStorage.getItem(KEY)) || {}; } catch(e) { state = {}; }
+  function save(){ try { localStorage.setItem(KEY, JSON.stringify(state)); } catch(e) {} }
+
+  // khoá ổn định cho mỗi hàng: tên năng lực ở ô đầu
+  function rowKey(tr){
+    return tr.cells[0].textContent.replace(/\s+/g,' ').trim();
+  }
+
+  var rows = [];
+  document.querySelectorAll('.tbl-scroll table').forEach(function(table){
+    var headRow = table.tHead.rows[0];
+    PEOPLE.slice().reverse().forEach(function(p){
+      var th = document.createElement('th');
+      th.className = 'who'; th.textContent = p.label; th.title = 'Ô tích của ' + p.name;
+      headRow.insertBefore(th, headRow.firstChild);
+    });
+    Array.prototype.forEach.call(table.tBodies[0].rows, function(tr){
+      var grp = tr.querySelector('td.grp');
+      if (grp) { grp.colSpan = grp.colSpan + PEOPLE.length; return; }
+      var key = rowKey(tr);
+      var first = tr.firstChild;
+      PEOPLE.forEach(function(p){
+        var td = document.createElement('td');
+        td.className = 'who';
+        var cb = document.createElement('input');
+        cb.type = 'checkbox';
+        cb.checked = !!(state[key] && state[key][p.id]);
+        cb.setAttribute('aria-label', p.name + ' — ' + key);
+        cb.title = p.name + ' — ' + key;
+        cb.addEventListener('change', function(){
+          state[key] = state[key] || {};
+          state[key][p.id] = cb.checked;
+          save(); refresh();
+        });
+        td.appendChild(cb);
+        tr.insertBefore(td, first);
+      });
+      rows.push({tr:tr, key:key});
+    });
+  });
+
+  function refresh(){
+    PEOPLE.forEach(function(p){
+      var n = rows.filter(function(r){ return state[r.key] && state[r.key][p.id]; }).length;
+      var el = document.getElementById('cnt-' + p.id);
+      if (el) el.textContent = n + '/' + rows.length;
+    });
+    rows.forEach(function(r){
+      var s = state[r.key] || {};
+      r.tr.classList.toggle('done-both', PEOPLE.every(function(p){ return s[p.id]; }));
+    });
+  }
+
+  document.getElementById('tick-reset').addEventListener('click', function(){
+    if (!confirm('Xoá toàn bộ dấu tích của ĐM và MT trên trình duyệt này?')) return;
+    state = {}; save();
+    document.querySelectorAll('td.who input').forEach(function(cb){ cb.checked = false; });
+    refresh();
+  });
+
+  refresh();
+})();
+</script>
+</body>
+</html>
